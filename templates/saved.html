@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('saved_title') }}</h2>
+{% if not items %}<p class="muted">{{ t('saved_empty') }}</p>{% endif %}
+{% for it in items %}
+<details class="card">
+  <summary>{{ {'notes': '📝', 'flashcards': '🃏', 'quiz': '🎯'}[it.kind] }} {{ it.title }} <span class="muted">· {{ it.created }}</span></summary>
+  {% if it.kind == 'notes' %}
+    <div class="output">{{ it.content }}</div>
+  {% elif it.kind == 'flashcards' %}
+    <ul>{% for c in it.content %}<li><b>{{ c.front }}</b> — {{ c.back }}</li>{% endfor %}</ul>
+  {% else %}
+    <ol>{% for q in it.content %}<li>{{ q.question }}<br>
+      <span class="muted">✔ {{ q.options[q.answer] }}{% if q.explanation %} — {{ q.explanation }}{% endif %}</span></li>{% endfor %}</ol>
+  {% endif %}
+  <form method="post" action="{{ url_for('delete_saved', item_id=it.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="danger" type="submit">{{ t('delete') }}</button>
+  </form>
+</details>
+{% endfor %}
+{% endblock %}

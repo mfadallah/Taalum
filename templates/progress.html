@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('progress_title') }}</h2>
+{% if not stats %}
+  <p class="muted">{{ t('progress_empty') }}</p>
+{% else %}
+  <section class="card">
+    <p>🎯 {{ t('focus') }}: <b>{{ subject_label(focus.subject) }}</b> ({{ focus.pct|int }}%)</p>
+    <h3>{{ t('by_subject') }}</h3>
+    {% for s in stats %}
+      <div class="bar-row"><span>{{ subject_label(s.subject) }} · {{ s.n }}</span>
+        <div class="bar"><div style="width: {{ s.pct|int }}%"></div></div><b>{{ s.pct|int }}%</b></div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h3>{{ t('recent') }}</h3>
+    <table>
+      <tr><th>{{ t('date') }}</th><th>{{ t('subject') }}</th><th>{{ t('topic') }}</th><th>{{ t('score') }}</th></tr>
+      {% for r in recent %}
+        <tr><td>{{ r.created[:10] }}</td><td>{{ subject_label(r.subject) }}</td><td>{{ r.topic }}</td><td>{{ r.score }}/{{ r.total }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+{% endif %}
+{% endblock %}

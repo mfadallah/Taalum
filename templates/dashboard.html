@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not user %}
+<section class="hero">
+  <h1>{{ t('tagline') }}</h1>
+  <p>{{ t('intro') }}</p>
+  <a class="btn" href="{{ url_for('signup') }}">{{ t('signup') }}</a>
+  <a class="btn alt" href="{{ url_for('login') }}">{{ t('login') }}</a>
+</section>
+{% else %}
+<section class="card">
+  <h2>💬 {{ t('ask_title') }}</h2>
+  <textarea id="question" rows="3" placeholder="{{ t('ask_ph') }}"></textarea>
+  <button id="ask-btn">{{ t('ask_btn') }}</button>
+  <div id="answer" class="output"></div>
+</section>
+
+<section class="card">
+  <h2>📚 {{ t('tools_title') }}</h2>
+  <div class="grid">
+    <label>{{ t('subject') }}
+      <select id="subject">{% for k in SUBJECTS %}<option value="{{ k }}">{{ subject_label(k) }}</option>{% endfor %}</select></label>
+    <label>{{ t('topic') }}<input id="topic" maxlength="200" placeholder="{{ t('topic_ph') }}"></label>
+    <label>{{ t('material') }}
+      <select id="material"><option value="">{{ t('none') }}</option>
+      {% for f in files %}<option>{{ f }}</option>{% endfor %}</select></label>
+    <label>{{ t('count') }}<input id="count" type="number" min="3" max="15" value="6"></label>
+  </div>
+  <div class="actions">
+    <button class="study" data-kind="notes">📝 {{ t('notes') }}</button>
+    <button class="study" data-kind="flashcards">🃏 {{ t('flashcards') }}</button>
+    <button class="study" data-kind="quiz">🎯 {{ t('quiz') }}</button>
+  </div>
+  <div id="result" class="output"></div>
+</section>
+
+<section class="card">
+  <h2>⬆️ {{ t('upload_title') }}</h2>
+  <form method="post" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="file" name="file" multiple accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" required>
+    <button type="submit">{{ t('upload_btn') }}</button>
+  </form>
+  <p class="muted">{{ t('upload_hint') }}</p>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if user %}
+<script>
+window.I18N = {{ {'working': t('working'), 'save': t('save'), 'saved_ok': t('saved_ok'),
+  'flip': t('flip_hint'), 'check': t('check'), 'score': t('score'), 'error': t('error')}|tojson }};
+window.SUBJECTS = {{ SUBJECTS|tojson }};
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endif %}
+{% endblock %}

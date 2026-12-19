@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h2>{{ t('settings_title') }}</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>{{ t('name') }}<input name="name" value="{{ user.name }}" required></label>
+    <label>{{ t('grade') }}
+      <select name="grade">{% for g in (10, 11, 12) %}<option value="{{ g }}" {{ 'selected' if user.grade == g }}>{{ g }}</option>{% endfor %}</select></label>
+    <label>{{ t('curriculum') }}
+      <select name="curriculum">{% for c in CURRICULA %}<option {{ 'selected' if user.curriculum == c }}>{{ c }}</option>{% endfor %}</select></label>
+    <label>{{ t('language') }}
+      <select name="language"><option value="en" {{ 'selected' if lang == 'en' }}>English</option>
+      <option value="ar" {{ 'selected' if lang == 'ar' }}>العربية</option></select></label>
+    <button type="submit">{{ t('update') }}</button>
+  </form>
+</section>
+{% endblock %}
